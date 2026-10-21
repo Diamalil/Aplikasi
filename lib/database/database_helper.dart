@@ -27,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _upgradeDB, // ← siap untuk migrasi schema di masa depan
     );
@@ -54,6 +54,31 @@ class DatabaseHelper {
          nominal     REAL    NOT NULL
        )
      ''');
+
+    await _buatTabelStok(db);
+  }
+
+  // Tabel untuk fitur Stok Barang (ditambahkan di database versi 3).
+  // Dipakai oleh _createDB (install baru) DAN _upgradeDB (update dari v1/v2).
+  // IF NOT EXISTS agar aman dijalankan ulang.
+  Future _buatTabelStok(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS kategori (
+        id    INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama  TEXT    NOT NULL UNIQUE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS barang (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        kategori_id  INTEGER NOT NULL,
+        nama         TEXT    NOT NULL,
+        stok         INTEGER NOT NULL DEFAULT 0,
+        harga        REAL    NOT NULL,
+        FOREIGN KEY (kategori_id) REFERENCES kategori (id)
+      )
+    ''');
   }
 
   Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -67,6 +92,10 @@ class DatabaseHelper {
           nominal     REAL    NOT NULL
         )
       ''');
+    }
+
+    if (oldVersion < 3) {
+      await _buatTabelStok(db);
     }
   }
 

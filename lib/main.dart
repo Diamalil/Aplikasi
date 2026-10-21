@@ -5,6 +5,7 @@ import 'pages/laporan_page.dart';
 import 'pages/pengaturan_page.dart';
 import 'pages/transaksi_page.dart';
 import 'pages/keuntungan_page.dart';
+import 'pages/stok_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
@@ -42,6 +43,7 @@ class _MainPageState extends State<MainPage> {
     DashboardPage(),
     TransaksiPage(),
     KeuntunganPage(),
+    StokPage(),
     LaporanPage(),
     PengaturanPage(),
   ];
@@ -76,6 +78,11 @@ class _MainPageState extends State<MainPage> {
             icon: Icon(Icons.trending_up_outlined),
             selectedIcon: Icon(Icons.trending_up),
             label: 'Keuntungan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Stok',
           ),
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
