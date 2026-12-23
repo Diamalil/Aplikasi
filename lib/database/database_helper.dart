@@ -27,9 +27,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDB,
-      onUpgrade: _upgradeDB, // ← siap untuk migrasi schema di masa depan
+      onUpgrade: _upgradeDB,
     );
   }
 
@@ -45,22 +45,21 @@ class DatabaseHelper {
       )
     ''');
 
-     await db.execute('''
-       CREATE TABLE keuntungan (
-         id          INTEGER PRIMARY KEY AUTOINCREMENT,
-         tanggal     TEXT    NOT NULL,
-         keterangan  TEXT    NOT NULL,
-         jenis       TEXT    NOT NULL,
-         nominal     REAL    NOT NULL
-       )
-     ''');
+    await db.execute('''
+      CREATE TABLE keuntungan (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        tanggal     TEXT    NOT NULL,
+        keterangan  TEXT    NOT NULL,
+        jenis       TEXT    NOT NULL,
+        nominal     REAL    NOT NULL
+      )
+    ''');
 
     await _buatTabelStok(db);
+    await _tambahkanKolomHargaJual(db);
   }
 
-  // Tabel untuk fitur Stok Barang (ditambahkan di database versi 3).
-  // Dipakai oleh _createDB (install baru) DAN _upgradeDB (update dari v1/v2).
-  // IF NOT EXISTS agar aman dijalankan ulang.
+  // Tabel stok dasar. Kolom harga lama tetap dipertahankan untuk kompatibilitas.
   Future _buatTabelStok(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS kategori (
@@ -81,6 +80,39 @@ class DatabaseHelper {
     ''');
   }
 
+  /// Menambahkan struktur harga baru.
+  ///
+  /// Database lama hanya memiliki kolom harga. Nilai tersebut dipindahkan
+  /// ke harga_jual, sedangkan HPP dibuat 0 karena HPP lama memang belum
+  /// pernah dicatat. Harga jual lama tidak diubah atau ditebak.
+  Future _tambahkanKolomHargaJual(Database db) async {
+    await db.execute('''
+      ALTER TABLE barang
+      ADD COLUMN hpp REAL NOT NULL DEFAULT 0
+    ''');
+
+    await db.execute('''
+      ALTER TABLE barang
+      ADD COLUMN harga_jual REAL NOT NULL DEFAULT 0
+    ''');
+
+    await db.execute('''
+      ALTER TABLE barang
+      ADD COLUMN metode_harga TEXT NOT NULL DEFAULT 'manual'
+    ''');
+
+    await db.execute('''
+      ALTER TABLE barang
+      ADD COLUMN nilai_harga REAL NOT NULL DEFAULT 0
+    ''');
+
+    await db.execute('''
+      UPDATE barang
+      SET harga_jual = harga
+      WHERE harga_jual = 0
+    ''');
+  }
+
   Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute('''
@@ -97,12 +129,16 @@ class DatabaseHelper {
     if (oldVersion < 3) {
       await _buatTabelStok(db);
     }
+
+    if (oldVersion < 4) {
+      await _tambahkanKolomHargaJual(db);
+    }
   }
 
   Future close() async {
-  if (_database != null) {
-    await _database!.close();
-    _database = null; // ← wajib! agar database bisa dibuka ulang
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
     }
   }
 }
