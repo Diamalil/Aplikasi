@@ -514,7 +514,14 @@ class _FormBarangPageState extends State<FormBarangPage> {
 
   Widget _buildPreview({required double? hargaJual, required double? laba}) {
     final colorScheme = Theme.of(context).colorScheme;
-    final belumValid = hargaJual == null || laba == null;
+    final hargaLabel =
+        hargaJual == null ? 'Lengkapi input' : _rupiah.format(hargaJual);
+    final labaLabel = laba == null ? '—' : _rupiah.format(laba);
+    final warnaLaba = laba == null
+        ? null
+        : laba >= 0
+            ? Colors.green.shade700
+            : Colors.red.shade700;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -533,18 +540,14 @@ class _FormBarangPageState extends State<FormBarangPage> {
           const SizedBox(height: 12),
           _buildBarisPreview(
             'Harga jual hasil perhitungan',
-            belumValid ? 'Lengkapi input' : _rupiah.format(hargaJual),
+            hargaLabel,
             isUtama: true,
           ),
           const Divider(height: 20),
           _buildBarisPreview(
             'Estimasi laba kotor per unit',
-            belumValid ? '—' : _rupiah.format(laba),
-            warna: belumValid
-                ? null
-                : laba >= 0
-                    ? Colors.green.shade700
-                    : Colors.red.shade700,
+            labaLabel,
+            warna: warnaLaba,
           ),
         ],
       ),
