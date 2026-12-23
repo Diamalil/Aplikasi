@@ -379,14 +379,52 @@ class _StokPageState extends State<StokPage> {
     );
   }
 
+  String _deskripsiMetodeHarga(Barang barang) {
+    switch (barang.metodeHarga) {
+      case 'markup':
+        return 'Markup ' + barang.nilaiHarga.toString() + '%';
+      case 'margin':
+        return 'Target margin ' + barang.nilaiHarga.toString() + '%';
+      case 'fixed':
+        return 'Laba tetap ' + _rupiah.format(barang.nilaiHarga);
+      case 'manual':
+      default:
+        return 'Manual';
+    }
+  }
+
   Widget _buildBarang(Barang b) {
+    final hppBelumDiisi = b.hpp <= 0;
+    final labaPerUnit = b.hargaJual - b.hpp;
+
     return ListTile(
       onTap: () => _editBarang(b),
       title: Text(
         b.nama,
         style: const TextStyle(fontWeight: FontWeight.w500),
       ),
-      subtitle: Text(_rupiah.format(b.harga)),
+      isThreeLine: true,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'HPP: ' +
+                (hppBelumDiisi ? 'Belum diatur' : _rupiah.format(b.hpp)) +
+                '  •  Jual: ' +
+                _rupiah.format(b.hargaJual),
+          ),
+          Text(
+            'Estimasi laba/unit: ' +
+                (hppBelumDiisi ? 'Belum tersedia' : _rupiah.format(labaPerUnit)) +
+                '  •  ' +
+                _deskripsiMetodeHarga(b),
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
