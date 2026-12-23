@@ -61,8 +61,8 @@ class StokService {
     return result.map((e) => Barang.fromMap(e)).toList();
   }
 
-  // Sengaja HANYA mengubah kategori, nama, dan harga. Kolom stok tidak
-  // disentuh, supaya edit data barang tidak menimpa stok yang sudah dicatat.
+  // Kolom stok sengaja tidak disentuh agar proses edit harga tidak
+  // mengubah jumlah stok yang sudah dicatat.
   Future<int> updateBarang(Barang barang) async {
     final db = await dbHelper.database;
     return await db.update(
@@ -70,7 +70,12 @@ class StokService {
       {
         'kategori_id': barang.kategoriId,
         'nama': barang.nama,
-        'harga': barang.harga,
+        'hpp': barang.hpp,
+        'harga_jual': barang.hargaJual,
+        'metode_harga': barang.metodeHarga,
+        'nilai_harga': barang.nilaiHarga,
+        // Kolom harga lama tetap disinkronkan untuk kompatibilitas data.
+        'harga': barang.hargaJual,
       },
       where: 'id = ?',
       whereArgs: [barang.id],
