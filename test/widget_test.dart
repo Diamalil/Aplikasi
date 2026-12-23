@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:buku_kas/main.dart';
+import 'package:buku_kas/models/barang.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const BukuKasApp());
+  test('data barang lama tetap terbaca sebagai harga jual manual', () {
+    final barang = Barang.fromMap({
+      'id': 1,
+      'kategori_id': 2,
+      'nama': 'Produk lama',
+      'stok': 4,
+      'harga': 15000,
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(barang.hargaJual, 15000);
+    expect(barang.hpp, 0);
+    expect(barang.metodeHarga, 'manual');
+    expect(barang.nilaiHarga, 0);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('model menyimpan HPP, harga jual, dan metode baru', () {
+    final barang = Barang(
+      kategoriId: 2,
+      nama: 'Produk baru',
+      hpp: 10000,
+      hargaJual: 12500,
+      metodeHarga: 'margin',
+      nilaiHarga: 20,
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final map = barang.toMap();
+
+    expect(map['hpp'], 10000);
+    expect(map['harga_jual'], 12500);
+    expect(map['metode_harga'], 'margin');
+    expect(map['nilai_harga'], 20);
+    expect(map['harga'], 12500);
   });
 }
