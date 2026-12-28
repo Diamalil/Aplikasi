@@ -135,7 +135,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Text(
             'Saldo Saat Ini',
             style: TextStyle(
-              color: colorScheme.onPrimary.withOpacity(0.8),
+              color: colorScheme.onPrimary.withValues(alpha: 0.8),
               fontSize: 14,
             ),
           ),
@@ -152,7 +152,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Text(
             DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now()),
             style: TextStyle(
-              color: colorScheme.onPrimary.withOpacity(0.7),
+              color: colorScheme.onPrimary.withValues(alpha: 0.7),
               fontSize: 12,
             ),
           ),
