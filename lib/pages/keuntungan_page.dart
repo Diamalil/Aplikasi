@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/transaksi.dart';
 import '../services/keuntungan_service.dart';
-import 'tambah_transaksi_page.dart';
-import 'edit_transaksi_page.dart';
 
 class KeuntunganPage extends StatefulWidget {
   const KeuntunganPage({super.key});
