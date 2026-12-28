@@ -64,6 +64,24 @@ void main() {
       expect(hasil, isNull);
     });
 
+    test('harga manual mengikuti Math.round sebelum validasi batas akhir', () {
+      final hasil = HargaJualCalculator.hitung(
+        hpp: 10000,
+        metode: HargaJualCalculator.manual,
+        nilai: 0,
+        hargaManual: 15000.5,
+      );
+      final tepatBatas = HargaJualCalculator.hitung(
+        hpp: 10000,
+        metode: HargaJualCalculator.manual,
+        nilai: 0,
+        hargaManual: 1000000000000.4,
+      );
+
+      expect(hasil, 15001);
+      expect(tepatBatas, 1000000000000);
+    });
+
     test('markup desimal dibulatkan ke rupiah terdekat', () {
       final hasil = HargaJualCalculator.hitung(
         hpp: 10001,
