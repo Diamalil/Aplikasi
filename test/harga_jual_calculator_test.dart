@@ -64,6 +64,48 @@ void main() {
       expect(hasil, isNull);
     });
 
+    test('markup desimal dibulatkan ke rupiah terdekat', () {
+      final hasil = HargaJualCalculator.hitung(
+        hpp: 10001,
+        metode: HargaJualCalculator.markup,
+        nilai: 12.5,
+      );
+
+      expect(hasil, 11251);
+    });
+
+    test('target margin nol persen menghasilkan harga sebesar HPP', () {
+      final hasil = HargaJualCalculator.hitung(
+        hpp: 10000,
+        metode: HargaJualCalculator.targetMargin,
+        nilai: 0,
+      );
+
+      expect(hasil, 10000);
+    });
+
+    test('menolak HPP pecahan, metode tidak dikenal, dan harga melewati batas', () {
+      final hppPecahan = HargaJualCalculator.hitung(
+        hpp: 10000.5,
+        metode: HargaJualCalculator.markup,
+        nilai: 10,
+      );
+      final metodeTidakDikenal = HargaJualCalculator.hitung(
+        hpp: 10000,
+        metode: 'unknown',
+        nilai: 10,
+      );
+      final hargaMelewatiBatas = HargaJualCalculator.hitung(
+        hpp: 1000000000000,
+        metode: HargaJualCalculator.markup,
+        nilai: 1,
+      );
+
+      expect(hppPecahan, isNull);
+      expect(metodeTidakDikenal, isNull);
+      expect(hargaMelewatiBatas, isNull);
+    });
+
     test('menolak HPP nol dan harga manual yang tidak valid', () {
       final hppNol = HargaJualCalculator.hitung(
         hpp: 0,
