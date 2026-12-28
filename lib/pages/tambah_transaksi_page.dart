@@ -20,12 +20,6 @@ class _TambahTransaksiPageState extends State<TambahTransaksiPage> {
   String _jenisDipilih = 'Masuk';
   bool _isLoading = false;
 
-  final _formatRupiah = NumberFormat.currency(
-    locale: 'id_ID',
-    symbol: 'Rp ',
-    decimalDigits: 0,
-  );
-
   @override
   void dispose() {
     _keteranganController.dispose();
@@ -46,53 +40,34 @@ class _TambahTransaksiPageState extends State<TambahTransaksiPage> {
   }
 
   Future<void> _simpan() async {
-    Future<void> _simpan() async {
-  print("A");
+    if (!_formKey.currentState!.validate()) return;
 
-  if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
 
-  print("B");
+    try {
+      final transaksi = Transaksi(
+        tanggal: DateFormat('yyyy-MM-dd').format(_tanggalDipilih),
+        keterangan: _keteranganController.text.trim(),
+        jenis: _jenisDipilih,
+        nominal: double.parse(
+          _nominalController.text.replaceAll('.', '').replaceAll(',', ''),
+        ),
+      );
 
-  setState(() => _isLoading = true);
+      await _service.tambahTransaksi(transaksi);
 
-  final transaksi = Transaksi(
-    tanggal: DateFormat('yyyy-MM-dd').format(_tanggalDipilih),
-    keterangan: _keteranganController.text.trim(),
-    jenis: _jenisDipilih,
-    nominal: double.parse(
-      _nominalController.text.replaceAll('.', '').replaceAll(',', ''),
-    ),
-  );
-
-  print("C");
-
-  final hasil = await _service.tambahTransaksi(transaksi);
-
-  print("D -> $hasil");
-
-  if (!mounted) return;
-
-  print("E");
-
-  Navigator.pop(context, true);
-}
-
-    final transaksi = Transaksi(
-      tanggal: DateFormat('yyyy-MM-dd').format(_tanggalDipilih),
-      keterangan: _keteranganController.text.trim(),
-      jenis: _jenisDipilih,
-      nominal: double.parse(
-        _nominalController.text.replaceAll('.', '').replaceAll(',', ''),
-      ),
-    );
-
-    await _service.tambahTransaksi(transaksi);
-
-    setState(() => _isLoading = false);
-
-    // mounted: cek apakah widget masih ada di layar sebelum Navigator.pop
-    // Penting untuk menghindari error saat widget sudah di-dispose
-    if (mounted) Navigator.pop(context, true);
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan transaksi: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
