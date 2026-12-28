@@ -252,7 +252,7 @@ class _FormBarangPageState extends State<FormBarangPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Barang?'),
         content: Text(
-          '"' + widget.barang!.nama + '" akan dihapus permanen '
+          '"${widget.barang!.nama}" akan dihapus permanen '
           'dan tidak bisa dikembalikan.',
         ),
         actions: [

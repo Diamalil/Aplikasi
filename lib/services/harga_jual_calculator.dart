@@ -33,13 +33,11 @@ class HargaJualCalculator {
     double harga;
     switch (metode) {
       case manual:
-        if (hargaManual == null ||
-            !hargaManual.isFinite ||
-            hargaManual <= 0 ||
-            hargaManual > batasRupiah ||
-            hargaManual != hargaManual.roundToDouble()) {
+        if (hargaManual == null || !hargaManual.isFinite) {
           return null;
         }
+        // FeeKu Web melakukan Math.round terlebih dahulu, baru memvalidasi
+        // hasil akhirnya. Form aplikasi tetap membatasi input rupiah bulat.
         harga = hargaManual;
         break;
       case markup:
