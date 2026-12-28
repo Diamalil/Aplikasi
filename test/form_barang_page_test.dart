@@ -22,6 +22,10 @@ void main() {
     expect(find.text('Total HPP / modal per unit'), findsOneWidget);
     expect(find.text('Metode penentuan harga jual'), findsOneWidget);
     expect(find.text('Harga jual per unit'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Pratinjau penentuan harga'),
+      250,
+    );
     expect(find.text('Pratinjau penentuan harga'), findsOneWidget);
   });
 
