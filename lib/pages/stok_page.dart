@@ -382,11 +382,11 @@ class _StokPageState extends State<StokPage> {
   String _deskripsiMetodeHarga(Barang barang) {
     switch (barang.metodeHarga) {
       case 'markup':
-        return 'Markup ' + barang.nilaiHarga.toString() + '%';
+        return 'Markup ${barang.nilaiHarga}%';
       case 'margin':
-        return 'Target margin ' + barang.nilaiHarga.toString() + '%';
+        return 'Target margin ${barang.nilaiHarga}%';
       case 'fixed':
-        return 'Laba tetap ' + _rupiah.format(barang.nilaiHarga);
+        return 'Laba tetap ${_rupiah.format(barang.nilaiHarga)}';
       case 'manual':
       default:
         return 'Manual';
@@ -408,16 +408,12 @@ class _StokPageState extends State<StokPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'HPP: ' +
-                (hppBelumDiisi ? 'Belum diatur' : _rupiah.format(b.hpp)) +
-                '  •  Jual: ' +
-                _rupiah.format(b.hargaJual),
+            'HPP: ${hppBelumDiisi ? 'Belum diatur' : _rupiah.format(b.hpp)}'
+            '  •  Jual: ${_rupiah.format(b.hargaJual)}',
           ),
           Text(
-            'Estimasi laba/unit: ' +
-                (hppBelumDiisi ? 'Belum tersedia' : _rupiah.format(labaPerUnit)) +
-                '  •  ' +
-                _deskripsiMetodeHarga(b),
+            'Estimasi laba/unit: ${hppBelumDiisi ? 'Belum tersedia' : _rupiah.format(labaPerUnit)}'
+            '  •  ${_deskripsiMetodeHarga(b)}',
             style: TextStyle(
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
