@@ -65,26 +65,15 @@ class BackupService {
   // Ditampilkan ke user agar bisa memilih mana yang mau di-restore
   // ─────────────────────────────────────────
   Future<List<FileSystemEntity>> getDaftarBackup() async {
-  final folder = await _getFolderBackup();
-  
-  // Debug: lihat path yang dicari
-  print('Path folder backup: ${folder.path}');
-  
-  if (!await folder.exists()) {
-    print('Folder tidak ada!');
-    return [];
+    final folder = await _getFolderBackup();
+    final files = await folder
+        .list()
+        .where((file) => file.path.endsWith('.db'))
+        .toList();
+
+    files.sort((a, b) => b.path.compareTo(a.path));
+    return files;
   }
-
-  final files = await folder
-      .list()
-      .where((f) => f.path.endsWith('.db'))
-      .toList();
-
-  print('Jumlah file ditemukan: ${files.length}');
-  
-  files.sort((a, b) => b.path.compareTo(a.path));
-  return files;
-}
 
   // ─────────────────────────────────────────
   // RESTORE
