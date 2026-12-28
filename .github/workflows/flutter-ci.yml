@@ -32,7 +32,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart code
-        run: flutter analyze
+        # Treat analyzer warnings/errors as failures; SDK deprecation notices remain informational.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test --reporter expanded
